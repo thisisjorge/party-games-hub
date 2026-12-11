@@ -1,5 +1,9 @@
 # Party Games Hub & Jungle Gap
 
+[![Live Demo](https://img.shields.io/badge/Live-party--games--hub--jorge.pages.dev-cebbef?style=flat-square&logo=cloudflarepages&logoColor=18181b)](https://party-games-hub-jorge.pages.dev)
+[![WebRTC P2P](https://img.shields.io/badge/WebRTC-P2P_PeerJS-2ea44f?style=flat-square)](https://party-games-hub-jorge.pages.dev)
+[![Portfolio](https://img.shields.io/badge/Portfolio-jorgetavares.dev%2Fportfolio-18181b?style=flat-square)](https://jorgetavares.dev/portfolio)
+
 A zero-backend, browser-native multiplayer arcade and deterministic League of Legends tactical trainer, powered by PeerJS WebRTC peer-to-peer networking.
 
 ---
