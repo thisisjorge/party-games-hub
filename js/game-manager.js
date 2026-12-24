@@ -7,7 +7,7 @@ let hostState=null; // host authoritative full state
 let publicState=null; // last public state (all)
 let currentMatch=null;
 const rewardedMatches=new Set();
-let hostTickTimer=null, introTimer=null, uiTimer=null;
+let hostTickTimer=null, introTimer=null, uiTimer=null, esperandoLexico=false;
 function register(def){ games[def.id]=def; }
 function list(){ return Object.keys(games).map(function(k){return games[k];}); }
 function get(id){ return games[id]||null; }
@@ -31,6 +31,18 @@ function startGame(){
   if(!g){ UI.toast("HOST: escolha uma máquina primeiro","warn"); return; }
   const connected=PGHStore.players.filter(function(p){return p.connected;});
   if(connected.length<(g.minPlayers||1)||connected.length>(g.maxPlayers||12)){UI.toast(g.name+': '+(g.minPlayers||1)+' a '+(g.maxPlayers||12)+' jogadores','warn');return;}
+  // WordBomb e Termo conferem palavras no host: espera o dicionário antes da contagem
+  if(g.precisaLexico&&window.PGHLexico&&!PGHLexico.pronto()){
+    if(esperandoLexico)return;
+    esperandoLexico=true; UI.toast("Carregando o dicionário...","",2500);
+    PGHLexico.carregar().then(function(ok){
+      esperandoLexico=false;
+      if(!PGHStore.isHost||!PGHStore.roomCode)return;
+      if(ok)startGame();
+      else UI.toast("Não deu para carregar o dicionário. Confira a internet e tente de novo.","error",3500);
+    });
+    return;
+  }
   stopHostTick();stopIntro();stopUiTimer();
   currentMatch=PGHHelpers.uid('match_');
   const matchId=currentMatch;

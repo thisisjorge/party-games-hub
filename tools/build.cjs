@@ -17,6 +17,7 @@ for(const [name,entry] of [['hub','index.html'],['jungle','jungle.html']]){
  copy('licenses',dest);copy('THIRD-PARTY.md',dest);
   if(name==='hub'){
   copy('assets/fonts',dest);
+  copy('data/wordbomb-lexicon.js',dest); // carregado sob demanda por js/lexico.js
   copy('jungle.html',dest);for(const f of references(fs.readFileSync(path.join(root,'jungle.html'),'utf8')))copy(f,dest);
  }
  let config=fs.readFileSync(path.join(root,'config.js'),'utf8');

@@ -22,8 +22,8 @@ function boot(){
   let i=0;
   AudioManager.unlock();
   function step(){
-    if(i<steps.length){ st.textContent=steps[i][0]; bar.style.width=steps[i][1]+"%"; i++; setTimeout(step,260); }
-    else setTimeout(enter,350);
+    if(i<steps.length){ st.textContent=steps[i][0]; bar.style.width=steps[i][1]+"%"; i++; setTimeout(step,110); }
+    else setTimeout(enter,150);
   }
   step();
   UI.refreshIcons();

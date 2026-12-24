@@ -169,6 +169,6 @@ function renderResult(pl,myPlace,res){
   else{ const a=document.getElementById("btn-again"); if(a)a.addEventListener("click",function(){GameManager.startGame();}); document.getElementById("btn-tolobby").addEventListener("click",function(){GameManager.quitToLobby();}); }
 }
 function cleanup(){ board={guesses:[],status:"playing",tries:0}; curInput=""; }
-GameManager.register({id:"termo",name:"Termo Battle",tag:"★ LETRAS ★",icon:"🟩",desc:"Mesma palavra, 6 tentativas, quem resolve primeiro",players:"2–12 · simultâneo",createInitialState:createInitialState,hostAction:hostAction,hostTick:hostTick,getPublicState:getPublicState,render:render,tickUI:tickUI,onActionResult:onActionResult,renderResult:renderResult,cleanup:cleanup});
+GameManager.register({id:"termo",precisaLexico:true,name:"Termo Battle",tag:"★ LETRAS ★",icon:"🟩",desc:"Mesma palavra, 6 tentativas, quem resolve primeiro",players:"2–12 · simultâneo",createInitialState:createInitialState,hostAction:hostAction,hostTick:hostTick,getPublicState:getPublicState,render:render,tickUI:tickUI,onActionResult:onActionResult,renderResult:renderResult,cleanup:cleanup});
 window.TermoPressKey=pressKey;
 })();

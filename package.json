@@ -6,6 +6,7 @@
   "scripts": {
     "start": "node tools/serve.cjs",
     "build": "node tools/build.cjs",
+    "icones": "node tools/icones.cjs",
     "test": "node tests/jungle-regression.cjs --production && node tests/hub-regression.cjs",
     "test:browser": "node tests/browser-regression.cjs",
     "test:multiplayer": "node tests/hub-multiplayer.cjs",

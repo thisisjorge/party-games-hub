@@ -9,7 +9,7 @@ Os nomes e referências de League of Legends pertencem aos respectivos titulares
 | Componente | Origem | Licença |
 | --- | --- | --- |
 | PeerJS 1.5.4 | https://github.com/peers/peerjs | MIT; `licenses/PeerJS-MIT.txt` |
-| Lucide 1.43.0 | https://github.com/lucide-icons/lucide | ISC/MIT notices; `licenses/Lucide-ISC.txt` |
+| Lucide 1.43.0 | https://github.com/lucide-icons/lucide | ISC/MIT notices; `licenses/Lucide-ISC.txt`. A página usa `assets/vendor/lucide-hub.js`, só com os ícones necessários, gerado por `npm run icones` |
 | Press Start 2P | https://github.com/google/fonts/tree/main/ofl/pressstart2p | SIL OFL; arquivo em `licenses/` |
 | Chakra Petch | https://github.com/google/fonts/tree/main/ofl/chakrapetch | SIL OFL; arquivo em `licenses/` |
 | Share Tech Mono | https://github.com/google/fonts/tree/main/ofl/sharetechmono | SIL OFL; arquivo em `licenses/` |

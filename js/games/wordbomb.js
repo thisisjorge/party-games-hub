@@ -503,7 +503,7 @@ function cleanup(){
 }
 
 GameManager.register({
-  id:"wordbomb", name:"WordBomb", tag:"★ BOMBA ★", icon:"💣",
+  id:"wordbomb",precisaLexico:true, name:"WordBomb", tag:"★ BOMBA ★", icon:"💣",
   desc:"Ache palavras com a sílaba antes de explodir",
   players:"2–12 · turnos",minPlayers:2, introWarn:"⚠ WARNING ⚠",
   createInitialState:createInitialState,

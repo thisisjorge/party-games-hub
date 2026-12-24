@@ -94,6 +94,7 @@ function createRoom(){
     document.getElementById("btn-start-game").classList.remove("hidden");
     document.getElementById("btn-ready").classList.add("hidden");
     AudioManager.play("coin");
+    if(window.PGHLexico)PGHLexico.carregar(); // adianta o dicionário enquanto a sala enche
     return code;
   }).catch(function(e){
     console.error(e); UI.showScreen("home");
