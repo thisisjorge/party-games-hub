@@ -1,0 +1,16 @@
+{
+  "nome": "Lanchonete Exemplo",
+  "logo": "exemplo.svg",
+  "cores": { "principal": "#14432f", "destaque": "#d7263d", "fundo": "#ffd23f" },
+  "estampa": "xadrez",
+  "chamada": "O lanche não chegou? Vale uma batata.",
+  "premio": {
+    "nome": "1 porção de batata frita",
+    "regra": "Um prêmio por mesa por dia. Mostre esta tela no balcão antes de pagar a conta.",
+    "validadeMinutos": 30,
+    "minJogadores": 2
+  },
+  "rodada": { "partidas": 3, "ritmo": "curto" },
+  "jogos": ["termo", "reflex", "wordbomb", "stop", "fake"],
+  "exemplo": true
+}

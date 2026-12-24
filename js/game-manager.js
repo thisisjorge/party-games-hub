@@ -59,7 +59,7 @@ function startGame(){
   showIntro(g,endsAt,function(){
     // host cria estado e inicia
     if(currentMatch!==matchId||!PGHStore.isHost)return;
-    hostState=g.createInitialState(connected.map(function(p){return p.id;}),{mod:dMod,param:dParam,short:!!(PGHStore.dailyMix&&PGHStore.dailyMix.active)});
+    hostState=g.createInitialState(connected.map(function(p){return p.id;}),{mod:dMod,param:dParam,short:!!(PGHStore.partidaCurta||(PGHStore.dailyMix&&PGHStore.dailyMix.active))});
     hostState._gameId=g.id; hostState._startedAt=Date.now();
     if(g.hostStart)g.hostStart(hostState,hostHelpers(g));
     PGHStore.gamePhase="playing";
@@ -162,7 +162,7 @@ function showIntro(g,endsAt,done){
       return;
     }
     if(nameEl&&warned){nameEl.textContent=g.name.toUpperCase();nameEl.classList.remove("intro-warn");}
-    if(rem<=500){ c.textContent="GO!"; }
+    if(rem<=500){ c.textContent=window.PGHMarca?"JÁ!":"GO!"; }
     else if(n!==lastShown){ lastShown=n; c.textContent=String(Math.min(3,Math.max(1,n-1))); AudioManager.play("countdown"); }
     if(rem<=0){ clearInterval(introTimer); introTimer=null;
       intro.classList.add("hidden"); document.getElementById("game-layout").style.visibility="visible";
@@ -192,7 +192,7 @@ function showIntroClient(g,endsAt){
       return;
     }
     if(nameEl&&warned){nameEl.textContent=g.name.toUpperCase();nameEl.classList.remove("intro-warn");}
-    if(rem<=500){ c.textContent="GO!"; }
+    if(rem<=500){ c.textContent=window.PGHMarca?"JÁ!":"GO!"; }
     else{ const n=Math.ceil(rem/1000); if(n!==lastShown){lastShown=n;c.textContent=String(Math.min(3,Math.max(1,n-1)));AudioManager.play("countdown");} }
     if(rem<=0){ clearInterval(introTimer); introTimer=null;
       intro.classList.add("hidden"); document.getElementById("game-layout").style.visibility="visible";
@@ -298,6 +298,10 @@ function onGameEnded(pl){
   PGHStore.gamePhase="ended";
   stopHostTick(); stopUiTimer();
   if(PGHStore.isHost){hostState=null;}
+  if(window.PGHMarca){ // modo de marca: placar da mesa e prêmio no lugar de XP e tokens
+    PGHMarca.aoTerminar(pl,(pl.standings||[]).slice().sort(function(a,b){return(b.points||0)-(a.points||0);}));
+    return;
+  }
   // atualiza carreira local
   const standings=(pl.standings||[]).slice().sort(function(a,b){return(b.points||0)-(a.points||0);});
   let myPlace=standings.findIndex(function(s){return s.playerId===PGHStore.playerId;})+1;

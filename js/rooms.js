@@ -63,7 +63,7 @@ function onReady(msg){
 function broadcastFullSync(){
   if(!PGHStore.isHost)return;
   persistSnapshot();
-  const full=Net.mkMsg("FULL_STATE_SYNC",{players:PGHStore.players,selectedGame:PGHStore.selectedGame,gamePhase:PGHStore.gamePhase,daily:PGHStore.daily||null,dailyMix:PGHStore.dailyMix||null,dailyMode:!!PGHStore.dailyMode});
+  const full=Net.mkMsg("FULL_STATE_SYNC",{players:PGHStore.players,selectedGame:PGHStore.selectedGame,gamePhase:PGHStore.gamePhase,daily:PGHStore.daily||null,dailyMix:PGHStore.dailyMix||null,dailyMode:!!PGHStore.dailyMode,marca:PGHStore.marcaRodada||null});
   Net.hostBroadcastRaw(full);
   PGHBus.emit("room",{});
 }
@@ -74,6 +74,7 @@ function onFullSync(payload){
   if(payload.gamePhase)PGHStore.gamePhase=payload.gamePhase;
   if(payload.daily!==undefined)PGHStore.daily=payload.daily||null;
   if(payload.dailyMix!==undefined)PGHStore.dailyMix=payload.dailyMix||null;
+  if(payload.marca!==undefined)PGHStore.marcaRodada=payload.marca||null;
   if(payload.dailyMode!==undefined)PGHStore.dailyMode=!!payload.dailyMode;
   persistSnapshot();
   PGHBus.emit("room",{});

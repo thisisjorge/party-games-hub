@@ -1,6 +1,7 @@
 /* Two static frontends assembled from the same source files. No bundler required. */
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
 const root=path.resolve(__dirname,'..'),dist=path.join(root,'dist');
+if(!require('./validar-marcas.cjs').conferir())throw new Error('Corrija os arquivos em marcas/ antes de publicar');
 function copy(relative,target){const src=path.join(root,relative),dest=path.join(target,relative);fs.mkdirSync(path.dirname(dest),{recursive:true});fs.cpSync(src,dest,{recursive:true});}
 function references(html){return [...html.matchAll(/(?:src|href)="([^"?#]+)(?:[?#][^"]*)?"/g)].map(m=>m[1]).filter(p=>!p.includes(':')&&!p.startsWith('#')&&/\.(js|css)$/.test(p));}
 for(const [name,entry] of [['hub','index.html'],['jungle','jungle.html']]){
@@ -18,6 +19,7 @@ for(const [name,entry] of [['hub','index.html'],['jungle','jungle.html']]){
   if(name==='hub'){
   copy('assets/fonts',dest);
   copy('data/wordbomb-lexicon.js',dest); // carregado sob demanda por js/lexico.js
+  copy('marca/index.html',dest);copy('marcas',dest);for(const f of references(fs.readFileSync(path.join(root,'marca/index.html'),'utf8')))copy(f,dest);
   copy('jungle.html',dest);for(const f of references(fs.readFileSync(path.join(root,'jungle.html'),'utf8')))copy(f,dest);
  }
  let config=fs.readFileSync(path.join(root,'config.js'),'utf8');

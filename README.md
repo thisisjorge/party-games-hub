@@ -107,6 +107,7 @@ npm test
 - **Optional Browser & Integration Tests**:
   - `npm run test:browser` — Playwright headless browser navigation and rendering checks.
   - `npm run test:multiplayer` — Live 3-peer WebRTC connection and synchronization test.
+  - `npm run test:marca`: modo de marca de ponta a ponta, com duas pessoas na mesma mesa (needs `npm start`).
   - `npm run test:responsive` — Viewport layout checks across mobile and desktop breakpoints.
 
 ---
@@ -127,6 +128,9 @@ npm start
 The game will be available at:
 - **Party Games Hub**: `http://127.0.0.1:8080/index.html`
 - **Jungle Gap Solo**: `http://127.0.0.1:8080/jungle.html`
+
+### Modo de marca
+Versão dos jogos com a cara de uma loja, bar ou evento, com QR code por mesa, placar e prêmio: `http://127.0.0.1:8080/?marca=exemplo`. Guia em [docs/modo-marca.md](docs/modo-marca.md).
 
 ### Building for Production
 ```bash

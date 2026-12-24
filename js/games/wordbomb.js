@@ -78,6 +78,7 @@ function pickSeq(round, seqHistory){
 }
 
 function comboLabel(c){
+  if(window.PGHMarca)return c>=6?["MESTRE","god"]:c>=4?["INCRÍVEL","insane"]:c>=3?["ÓTIMA","great"]:["BOA","good"];
   if(c>=6) return ["WORD GOD","god"];
   if(c>=4) return ["INSANE","insane"];
   if(c>=3) return ["GREAT","great"];
@@ -307,7 +308,7 @@ function render(ps){
   
   let html = '<div class="g-title">💣 WORDBOMB · ROUND '+ps.round+'</div>';
   html += '<div class="g-sub">Digite uma palavra com <b>'+esc(ps.sequence)+'</b> antes que exploda! · '+ps.usedCount+' usadas</div>';
-  html += '<div class="wb-turn-banner">'+(ps.phase==="ended" ? "🏁 FIM DE JOGO" : (cur ? ("🎯 VEZ DE "+esc(cur.nickname).toUpperCase()+(myTurn?" — É VOCÊ!":"")) : ""))+'</div>';
+  html += '<div class="wb-turn-banner">'+(ps.phase==="ended" ? "🏁 FIM DE JOGO" : (cur ? ("🎯 VEZ DE "+esc(cur.nickname).toUpperCase()+(myTurn?": É VOCÊ!":"")) : ""))+'</div>';
   html += '<div class="g-timer-wrap"><div class="g-timer-fill" id="wb-timer" style="width:100%"></div></div>';
   html += '<div class="wb-fuse"><div class="wb-fuse-burn" id="wb-fuse" style="width:100%"></div><div class="wb-spark" id="wb-spark" style="left:100%">✸</div></div>';
   html += '<div class="wb-bomb-zone"><span class="wb-bomb'+passCls+'" id="wb-bomb">💣</span><div class="wb-seq">'+esc(ps.sequence)+'</div></div>';
@@ -318,7 +319,7 @@ function render(ps){
   
   if(ps.phase==="playing"){
     if(myTurn && ps.alive[me]){
-      html += '<div class="g-input-row"><input id="wb-input" class="arcade-input" maxlength="24" placeholder="TYPE A WORD..." autocomplete="off" autocapitalize="off" spellcheck="false"><button id="wb-send" class="btn-arcade primary">💥</button></div>';
+      html += '<div class="g-input-row"><input id="wb-input" class="arcade-input" maxlength="24" placeholder="DIGITE UMA PALAVRA" autocomplete="off" autocapitalize="off" spellcheck="false"><button id="wb-send" class="btn-arcade primary">💥</button></div>';
     } else {
       const reason = !ps.alive[me] ? "💀 Você explodiu! Assistindo..." : "Aguarde sua vez...";
       html += '<div class="g-sub" style="margin-top:12px">'+reason+'</div>';
@@ -330,7 +331,7 @@ function render(ps){
     const p = PGHHelpers.getPlayer(id);
     if(!p) return;
     const lv = Math.max(0, ps.lives[id]||0);
-    const hearts = ps.alive[id] ? leds(lv) : '<span class="ptag off">OUT</span>';
+    const hearts = ps.alive[id] ? leds(lv) : '<span class="ptag off">FORA</span>';
     html += '<div class="g-leader-row'+(id===ps.currentPlayerId?" turn":"")+(!ps.alive[id]?" dead":"")+'"><span class="ava"><img src="'+(window.portraitSrc?portraitSrc(p,!ps.alive[id]?"KO":"NORMAL"):esc(p.avatar||""))+'" alt=""></span><span class="nm">'+esc(p.nickname)+'</span><span>'+hearts+'</span><span class="vl">'+(ps.scores[id]||0)+'</span></div>';
   });
   html += "</div>";
@@ -405,7 +406,7 @@ function paintFeedback(ps){
   if(!lr || Date.now()-lr.at > 3000){ f.textContent=""; return; }
   
   if(lr.ok){
-    f.textContent = "VALID! +"+lr.gained+"  ⚡"+lr.label;
+    f.textContent = "VALEU! +"+lr.gained+"  ⚡"+lr.label;
     const cls = lr.combo>=6 ? "god" : lr.combo>=4 ? "insane" : lr.combo>=3 ? "great" : "good";
     f.className = "wb-feedback "+cls+" pop";
     f.style.color = "";
