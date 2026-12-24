@@ -17,7 +17,7 @@ for(const [name,entry] of [['hub','index.html'],['jungle','jungle.html']]){
  copy('assets/icons',dest);copy('assets/champions',dest);
  copy('licenses',dest);copy('THIRD-PARTY.md',dest);
   if(name==='hub'){
-  copy('assets/fonts',dest);
+  copy('assets/fonts',dest);copy('assets/link.jpg',dest); // imagem do link, citada só na metatag
   copy('data/wordbomb-lexicon.js',dest); // carregado sob demanda por js/lexico.js
   copy('marca/index.html',dest);copy('marcas',dest);for(const f of references(fs.readFileSync(path.join(root,'marca/index.html'),'utf8')))copy(f,dest);
   copy('jungle.html',dest);for(const f of references(fs.readFileSync(path.join(root,'jungle.html'),'utf8')))copy(f,dest);
