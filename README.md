@@ -10,7 +10,7 @@ A zero-backend, browser-native multiplayer arcade and deterministic League of Le
 
 ## Overview
 
-Party Games Hub is a collection of 7 real-time multiplayer party games and a tactical decision trainer (**Jungle Gap**) running entirely client-side. The architecture requires no dedicated game server: state synchronization, matchmaking, and clock coordination run directly over WebRTC data channels with host-authoritative logic.
+Party Games Hub is a collection of 8 real-time multiplayer party games and a tactical decision trainer (**Jungle Gap**) running entirely client-side. The architecture requires no dedicated game server: state synchronization, matchmaking, and clock coordination run directly over WebRTC data channels with host-authoritative logic.
 
 ```
                   ┌──────────────────────────────┐
@@ -49,6 +49,7 @@ Party Games Hub is a collection of 7 real-time multiplayer party games and a tac
 ### 3. Game Suite (2–12 Players)
 | Game | Capacity | Description |
 | --- | --- | --- |
+| **Folhinha da Virada** | 3 to 10 players | Players write blind fragments, the host assembles predictions for the coming year, a secret vote decides whose day it is, and the group keeps a saveable time capsule. Survives drops and late joins; optional real midnight countdown on Dec 31. |
 | **Fake Answer** | 3–12 players | Bluffing trivia game where players invent convincing lies to fool opponents. |
 | **Reflex Rush** | 2–12 players | High-speed reaction minigames testing spatial, audio, and visual timing. |
 | **WordBomb** | 2–12 players | Fast-paced syllable bomb-passing game validated against a 310,000+ word dictionary. |

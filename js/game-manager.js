@@ -8,6 +8,8 @@ let publicState=null; // last public state (all)
 let currentMatch=null;
 const rewardedMatches=new Set();
 let hostTickTimer=null, introTimer=null, uiTimer=null, esperandoLexico=false;
+let ultimoInicio=null, ultimoFim=null; // host: reenviados a quem volta no meio (jogos com retoma)
+const SS_PREMIADA="pgh_partida_premiada";
 function register(def){ games[def.id]=def; }
 function list(){ return Object.keys(games).map(function(k){return games[k];}); }
 function get(id){ return games[id]||null; }
@@ -54,7 +56,8 @@ function startGame(){
   const dMod=slot?slot.mod:null, dParam=slot?slot.param:null, dEvent=slot?slot.event:null;
   PGHStore.currentMod=dMod; PGHStore.currentParam=dParam; PGHStore.currentEvent=dEvent;
   if(window.Daily){Daily.newGameNonce();Daily.applyEventVisual(dEvent);}
-  Net.hostBroadcastRaw(Net.mkMsg("GAME_STARTING",{gameId:g.id,matchId,endsAt:endsAt,mod:dMod,param:dParam,event:dEvent,mix:slot?slot.mix:null}));
+  ultimoFim=null; ultimoInicio={gameId:g.id,matchId,endsAt:endsAt,mod:dMod,param:dParam,event:dEvent,mix:slot?slot.mix:null};
+  Net.hostBroadcastRaw(Net.mkMsg("GAME_STARTING",ultimoInicio));
   Rooms.broadcastFullSync();
   showIntro(g,endsAt,function(){
     // host cria estado e inicia
@@ -111,7 +114,8 @@ function finishGame(g,standings,extra){
   if(dMult>1)standings.forEach(function(s){ s.points=(s.points||0)*dMult; });
   standings.forEach(function(s){ const p=PGHHelpers.getPlayer(s.playerId); if(p)p.sessionScore=(p.sessionScore||0)+(s.points||0); });
   PGHStore.gamePhase="ended";
-  Net.hostBroadcastRaw(Net.mkMsg("GAME_ENDED",{gameId:g.id,matchId:currentMatch,standings:standings,extra:extra||{}}));
+  ultimoFim={gameId:g.id,matchId:currentMatch,standings:standings,extra:extra||{}};
+  Net.hostBroadcastRaw(Net.mkMsg("GAME_ENDED",ultimoFim));
   broadcastScores(); Rooms.broadcastFullSync();
   // host renderiza fim local
   onGameEnded({gameId:g.id,matchId:currentMatch,standings:standings,extra:extra||{}});
@@ -238,6 +242,16 @@ function renderGameScores(){
     }
   });
 }
+/* Jogos com retoma:true continuam quando alguém cai: quem volta (ou chega atrasado) recebe a partida
+   como ela está, em vez de a rodada ser cancelada para todos. Só o host chama. */
+function retoma(){ const g=games[PGHStore.selectedGame]; return !!(g&&g.retoma&&PGHStore.gamePhase!=="lobby"&&ultimoInicio&&ultimoInicio.gameId===g.id); }
+function retomar(playerId){
+  if(!PGHStore.isHost||!retoma())return;
+  const g=games[PGHStore.selectedGame];
+  if(PGHStore.gamePhase==="intro")Net.sendTo(playerId,{type:"GAME_STARTING",payload:ultimoInicio});
+  else if(PGHStore.gamePhase==="playing"&&hostState)Net.sendTo(playerId,{type:"GAME_RESUME",payload:{gameId:g.id,matchId:currentMatch,state:g.getPublicState(hostState)}});
+  else if(PGHStore.gamePhase==="ended"&&ultimoFim)Net.sendTo(playerId,{type:"GAME_RESUME",payload:{gameId:g.id,matchId:ultimoFim.matchId,fim:ultimoFim}});
+}
 /* ---- rede ---- */
 function netHandler(msg){
   const pl=msg.payload||{};
@@ -260,6 +274,16 @@ function netHandler(msg){
       current=pl.gameId; PGHStore.gamePhase="playing";
       if(!PGHStore.isHost){ UI.showScreen("game"); document.getElementById("game-name-tag").textContent=(window.Daily?Daily.nameTag(g):g.name.toUpperCase()); document.getElementById("game-room-code").textContent=PGHStore.roomCode||""; }
       Chat.sys("▶ "+g.name+" começou!");
+      break;
+    }
+    case "GAME_RESUME": {
+      const g=games[pl.gameId]; if(!g||!g.retoma||PGHStore.isHost||!pl.matchId)break;
+      if(currentMatch!==pl.matchId){ stopIntro(); stopUiTimer(); if(g.cleanup)g.cleanup(); PGHStore.currentMod=PGHStore.currentParam=PGHStore.currentEvent=null; }
+      currentMatch=pl.matchId; current=pl.gameId; PGHStore.selectedGame=pl.gameId;
+      UI.showScreen("game"); document.getElementById("game-layout").style.visibility="visible";
+      document.getElementById("game-name-tag").textContent=g.name.toUpperCase(); document.getElementById("game-room-code").textContent=PGHStore.roomCode||"";
+      if(pl.fim){ PGHStore.gamePhase="playing"; onGameEnded(pl.fim); }
+      else if(pl.state){ PGHStore.gamePhase="playing"; publicState=pl.state; renderCurrent(); }
       break;
     }
     case "GAME_STATE":
@@ -302,13 +326,15 @@ function onGameEnded(pl){
     PGHMarca.aoTerminar(pl,(pl.standings||[]).slice().sort(function(a,b){return(b.points||0)-(a.points||0);}));
     return;
   }
-  // atualiza carreira local
+  // atualiza carreira local (uma vez por partida, mesmo se a página recarregar)
+  let jaPremiada=false; try{ jaPremiada=sessionStorage.getItem(SS_PREMIADA)===pl.matchId; sessionStorage.setItem(SS_PREMIADA,pl.matchId); }catch(e){}
+  if(g.retoma&&!(pl.standings||[]).some(function(s){return s.playerId===PGHStore.playerId;}))jaPremiada=true; // chegou depois do fim: só assiste
   const standings=(pl.standings||[]).slice().sort(function(a,b){return(b.points||0)-(a.points||0);});
   let myPlace=standings.findIndex(function(s){return s.playerId===PGHStore.playerId;})+1;
   if(myPlace<1)myPlace=standings.length||1;
   const myPts=(standings.find(function(s){return s.playerId===PGHStore.playerId;})||{}).points||0;
-  const res=ProfileManager.recordGameResult(pl.gameId,myPlace,standings.length,myPts);
-  try{ if(window.Daily)Daily.onGameEnd({game:pl.gameId,placement:myPlace,points:myPts,mod:PGHStore.currentMod,param:PGHStore.currentParam,event:PGHStore.currentEvent,mix:(PGHStore.dailyMix&&PGHStore.dailyMix.active)}); }catch(e){console.error(e);}
+  const res=jaPremiada?{xp:0,tokens:0}:ProfileManager.recordGameResult(pl.gameId,myPlace,standings.length,myPts);
+  try{ if(window.Daily&&!jaPremiada)Daily.onGameEnd({game:pl.gameId,placement:myPlace,points:myPts,mod:PGHStore.currentMod,param:PGHStore.currentParam,event:PGHStore.currentEvent,mix:(PGHStore.dailyMix&&PGHStore.dailyMix.active)}); }catch(e){console.error(e);}
   if(typeof renderHomeProfile==="function")renderHomeProfile();
   // render resultado via jogo (com fallback genérico)
   UI.showScreen("game");
@@ -354,7 +380,7 @@ function sendAction(gameId,action,value){
     Net.sendToHost({type:"GAME_ACTION",payload:{gameId:gameId,matchId:currentMatch,action:action,value:value}});
   }
 }
-window.GameManager={register:register,list:list,get:get,selectGame:selectGame,startGame:startGame,quitToLobby:quitToLobby,netHandler:netHandler,sendAction:sendAction,renderGameScores:renderGameScores,cleanup:cleanup,
+window.GameManager={register:register,list:list,get:get,selectGame:selectGame,startGame:startGame,quitToLobby:quitToLobby,netHandler:netHandler,sendAction:sendAction,renderGameScores:renderGameScores,cleanup:cleanup,retoma:retoma,retomar:retomar,
   get current(){return current;}, get publicState(){return publicState;}};
 /* Hook de debug/teste: expõe estado da MESMA aba (host vê o que já é dele; clients têm hostState null).
    Não trafega nada pela rede — seguro. Usado pelo ?debug=1 e pela suíte QA. */

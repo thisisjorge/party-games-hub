@@ -173,6 +173,7 @@ function telaMesa(forca){
   else if(r.ultima)resultado=h("section",{class:"ultima"},h("h2",{},r.empate?"Empate na mesa":"Partida "+r.feitas+" de "+r.total),
     r.ultima.palavra?h("p",{},"A palavra era ",h("b",{},r.ultima.palavra),"."):null,
     h("ol",{class:"lista"},r.ultima.linhas.map(function(l){ return h("li",{},h("span",{},l.nome),h("i",{}),h("b",{},l.ganhou?"+"+l.ganhou:"0")); })),
+    r.ultima.jogo==="virada"&&window.PGHFolhinha&&PGHFolhinha.tem()?h("button",{type:"button",class:"btn-contorno",id:"salvar-folhinha",onclick:PGHFolhinha.salva},"Salvar a folhinha em imagem"):null,
     r.empate?h("p",{},"Joguem mais uma para desempatar. O prêmio não é sorteado."):null);
   const cardapio=host
     ?h("section",{class:"cardapio"},h("h2",{},r.fim?"Jogar outra rodada":"Escolha o jogo"),

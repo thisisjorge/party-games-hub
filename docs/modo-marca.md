@@ -17,7 +17,7 @@ O cliente lê o QR code da mesa, escreve o apelido e joga com quem está na mesm
 | `estampa` | `lisa`, `xadrez` ou `listras` |
 | `premio` | `nome`, `regra`, `validadeMinutos` (5 a 1440) e `minJogadores` (2 a 8) |
 | `rodada` | `partidas` (1 a 7) e `ritmo` (`curto` ou `normal`) |
-| `jogos` | `termo` (Cinco Letras), `wordbomb` (Bomba de Palavras), `reflex` (Reflexo), `stop` (Stop) e `fake` (Blefe, 3 pessoas ou mais) |
+| `jogos` | `termo` (Cinco Letras), `wordbomb` (Bomba de Palavras), `reflex` (Reflexo), `stop` (Stop), `fake` (Blefe, 3 pessoas ou mais) e `virada` (Folhinha da Virada, 3 a 10 pessoas) |
 | `instagram` | Opcional: `@usuario` ou o link do perfil |
 
 Riftle e Jungle Gap são recusados: usam material da Riot Games, que não pode entrar em ação comercial.

@@ -9,6 +9,7 @@ let pingTimer=null, syncTimer=null, reconnectTimer=null, migrateTimer=null;
 let joinResolve=null, joinReject=null;
 let pingSentAt=0, lastPongId=0;
 let ensureReject=null;
+let pedidoVolta=null, voltaTentativas=0; // JOIN_REQUEST de quem está voltando para a sala
 
 function hostPeerId(code){ return HOST_PREFIX+code; }
 function mkMsg(type,payload){
@@ -124,15 +125,18 @@ function joinRoom(roomCode,playerInfo,isReconnect){
     ensurePeer(myPeerId).then(function(){
       const hp=hostPeerId(roomCode);
       hostConn=peer.connect(hp,{reliable:true,metadata:{playerId:PGHStore.playerId}});
+      const minha=hostConn;
       hostConn.on("open",function(){
+        pedidoVolta=isReconnect?{player:playerInfo,reconnect:true}:null; voltaTentativas=0;
         sendToHost({type:"JOIN_REQUEST",payload:{player:playerInfo,reconnect:!!isReconnect}});
         // timeout de join
-        setTimeout(function(){ if(joinReject){ const r=joinReject;joinReject=null;joinResolve=null;r(new Error("JOIN_TIMEOUT")); } },12000);
+        setTimeout(function(){ if(joinReject){ const r=joinReject;joinReject=null;joinResolve=null;r(new Error("JOIN_TIMEOUT")); } },isReconnect?20000:12000);
       });
       hostConn.on("data",function(msg){ handleMessage(msg,hostConn); });
-      hostConn.on("close",function(){ onClientConnClosed(); });
-      hostConn.on("error",function(){ onClientConnClosed(); });
-      hostConn.on("iceStateChanged",function(s){ if(s==="disconnected"||s==="failed")onClientConnClosed(); });
+      // só a conexão em uso conta: a antiga pode fechar bem depois de a nova já estar valendo
+      hostConn.on("close",function(){ if(hostConn===minha)onClientConnClosed(); });
+      hostConn.on("error",function(){ if(hostConn===minha)onClientConnClosed(); });
+      hostConn.on("iceStateChanged",function(s){ if(hostConn===minha&&(s==="disconnected"||s==="failed"))onClientConnClosed(); });
       // ping loop
       pingTimer=setInterval(function(){
         if(hostConn&&hostConn.open){ pingSentAt=Date.now(); lastPongId++; sendToHost({type:"PING",payload:{t:pingSentAt,id:lastPongId}}); }
@@ -156,10 +160,11 @@ function scheduleReconnect(reason){
   Rooms.setConnStatus("reconnect","RECONNECTING...");
   Chat.sys("⚡ Conexão perdida ("+reason+"). Reconectando...");
   let attempts=0;
+  const jogo=GameManager.get(GameManager.current), limite=jogo&&jogo.retoma?8:3; // jogo que retoma espera o host por mais tempo
   function attempt(){
     if(PGHStore.screen==="HOME"||!PGHStore.roomCode){PGHStore.reconnecting=false;return;}
     attempts++;
-    if(attempts===3){PGHStore.reconnecting=false;Rooms.roomClosed('Host indisponível. A partida foi encerrada sem alterar os pontos já ganhos. Crie ou entre em uma sala.');return;}
+    if(attempts===limite){PGHStore.reconnecting=false;Rooms.roomClosed('Host indisponível. A partida foi encerrada sem alterar os pontos já ganhos. Crie ou entre em uma sala.');return;}
     if(attempts>8){
       PGHStore.reconnecting=false;
       Rooms.roomClosed("Não foi possível reconectar. A sala pode ter sido fechada.");
@@ -179,12 +184,14 @@ function scheduleReconnect(reason){
           c.on("open",function(){
             hostConn=c;
             c.on("data",function(msg){ handleMessage(msg,c); });
-            c.on("close",function(){ onClientConnClosed(); });
+            c.on("close",function(){ if(hostConn===c)onClientConnClosed(); });
+            c.on("iceStateChanged",function(s){ if(hostConn===c&&(s==="disconnected"||s==="failed"))onClientConnClosed(); });
             c.on("error",function(){});
             const pl=PGHHelpers.myPlayer();
-            sendToHost({type:"JOIN_REQUEST",payload:{player:{
+            pedidoVolta={player:{
               id:PGHStore.playerId,nickname:me.nickname,avatar:me.avatar,avatarStyle:me.avatarStyle,avatarSeed:me.avatarSeed,frame:me.avatarFrame
-            },reconnect:true}});
+            },reconnect:true}; voltaTentativas=0;
+            sendToHost({type:"JOIN_REQUEST",payload:pedidoVolta});
             PGHStore.reconnecting=false;
             Rooms.setConnStatus("ok","CONNECTED");
             Chat.sys("✅ Reconectado!");
@@ -265,6 +272,7 @@ function handleMessage(msg,conn){
     if(msg.roomCode&&PGHStore.roomCode&&msg.roomCode!==PGHStore.roomCode)return;
     if(msg.messageId&&seen(msg.messageId))return;
     if(PGHStore.isHost&&conn){
+      conn._visto=Date.now();
       const allowed=['JOIN_REQUEST','PLAYER_READY','PLAYER_LEFT','CHAT_MESSAGE','REACTION','GAME_ACTION','PING'];
       if(!allowed.includes(msg.type))return;
       if(msg.type==='JOIN_REQUEST'){
@@ -282,7 +290,14 @@ function handleMessage(msg,conn){
     switch(msg.type){
       case "JOIN_REQUEST": if(PGHStore.isHost)Rooms.onJoinRequest(msg,conn); break;
       case "JOIN_ACCEPTED": onJoinAccepted(msg); break;
-      case "JOIN_REJECTED": if(joinReject){const r=joinReject;joinReject=null;joinResolve=null;r(new Error(msg.payload&&msg.payload.reason||"REJECTED"));} break;
+      case "JOIN_REJECTED":
+        // o host ainda não percebeu que a conexão antiga morreu: pede de novo em vez de desistir
+        if(pedidoVolta&&msg.payload&&msg.payload.reason==="ALREADY_CONNECTED"&&voltaTentativas<6){
+          voltaTentativas++; const p=pedidoVolta,c=hostConn;
+          setTimeout(function(){ if(pedidoVolta===p&&hostConn===c&&PGHStore.roomCode)sendToHost({type:"JOIN_REQUEST",payload:p}); },2500);
+          break;
+        }
+        if(joinReject){const r=joinReject;joinReject=null;joinResolve=null;r(new Error(msg.payload&&msg.payload.reason||"REJECTED"));} break;
       case "FULL_STATE_SYNC": Rooms.onFullSync(msg.payload); break;
       case "PLAYER_READY": if(PGHStore.isHost)Rooms.onReady(msg); break;
       case "PLAYER_LEFT":
@@ -305,7 +320,7 @@ function handleMessage(msg,conn){
         break;
       case "GAME_SELECTED": case "GAME_STARTING": case "GAME_STARTED": case "GAME_STATE":
       case "GAME_ACTION": case "GAME_ACTION_RESULT": case "ROUND_STARTED": case "ROUND_ENDED":
-      case "GAME_ENDED": case "SCORE_UPDATE":
+      case "GAME_ENDED": case "SCORE_UPDATE": case "GAME_RESUME":
         GameManager.netHandler(msg); break;
       case "PING":
         if(PGHStore.isHost){ // responde pong unicast
@@ -338,7 +353,7 @@ function onJoinAccepted(msg){
   const p=msg.payload||{};
   PGHStore.players=p.players||[];
   PGHStore.selectedGame=p.selectedGame||null;
-  PGHStore.reconnecting=false;
+  PGHStore.reconnecting=false; pedidoVolta=null;
   PGHStorage.saveSession({roomCode:PGHStore.roomCode,playerId:PGHStore.playerId,nickname:PGHStore.profile.nickname,wasHost:false});
   Rooms.persistSnapshot();
   Rooms.setConnStatus("ok","CONNECTED");

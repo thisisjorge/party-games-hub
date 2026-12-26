@@ -32,6 +32,9 @@ function onJoinRequest(msg,conn){
   if(!pl.nickname){ try{conn.send(Net.mkMsg("JOIN_REJECTED",{reason:"NO_NICK"}));}catch(e){} return; }
   let existing=PGHHelpers.getPlayer(pl.id||msg.senderId);
     if(existing){
+      // trocou de wifi ou recarregou: a conexão antiga ainda parece viva, mas não fala há mais de 8 s (o ping é de 4 em 4)
+      const antiga=Net.conns[existing.id];
+      if(existing.connected&&antiga&&antiga!==conn&&Date.now()-(antiga._visto||0)>8000){delete Net.conns[existing.id];existing.connected=false;try{antiga.close();}catch(e){}}
       if(existing.connected&&Net.conns[existing.id]!==conn){try{conn.send(Net.mkMsg('JOIN_REJECTED',{reason:'ALREADY_CONNECTED'}));}catch(e){}return;}
     // reconexão: reutiliza slot, sem duplicar
     existing.connected=true; existing.nickname=String(pl.nickname).slice(0,14);
@@ -41,11 +44,13 @@ function onJoinRequest(msg,conn){
     Net.conns[existing.id]=conn;
     try{conn.send(Net.mkMsg("JOIN_ACCEPTED",{players:PGHStore.players,selectedGame:PGHStore.selectedGame,reconnected:true}));}catch(e){}
     Chat.sys("🔌 "+existing.nickname+" reconectou");
+      if(GameManager.retoma()){broadcastFullSync();GameManager.retomar(existing.id);return;}
       if(PGHStore.gamePhase==='playing'||PGHStore.gamePhase==='intro'){GameManager.quitToLobby();Chat.sys('Reconexão: rodada cancelada; sala pronta para jogar novamente.');}
       broadcastFullSync(); return;
   }
   if(PGHStore.players.length>=12){ try{conn.send(Net.mkMsg("JOIN_REJECTED",{reason:"ROOM_FULL"}));}catch(e){} return; }
-  if(PGHStore.gamePhase!=="lobby"){ try{conn.send(Net.mkMsg("JOIN_REJECTED",{reason:"GAME_RUNNING"}));}catch(e){} return; }
+  const noMeio=PGHStore.gamePhase!=="lobby"&&GameManager.retoma();
+  if(PGHStore.gamePhase!=="lobby"&&!noMeio){ try{conn.send(Net.mkMsg("JOIN_REJECTED",{reason:"GAME_RUNNING"}));}catch(e){} return; }
   const maxOrder=PGHStore.players.reduce(function(m,p){return Math.max(m,p.joinOrder||0);},0);
   const np={id:pl.id||msg.senderId,nickname:String(pl.nickname||"???").slice(0,14),avatar:pl.avatar||ProfileManager.avatarUrl("pixel-art",pl.id||"x"),avatarStyle:pl.avatarStyle||"pixel-art",avatarSeed:pl.avatarSeed||"x",character:pl.character||null,frame:pl.frame||"neon",level:pl.level||1,title:pl.title||"ROOKIE",ready:false,connected:true,joinOrder:maxOrder+1,sessionScore:0,isHost:false};
   PGHStore.players.push(np);
@@ -54,6 +59,7 @@ function onJoinRequest(msg,conn){
   Chat.sys("🎮 "+np.nickname+" entrou na sala");
   AudioManager.play("join");
   broadcastFullSync();
+  if(noMeio)GameManager.retomar(np.id);
 }
 function onReady(msg){
   const p=PGHHelpers.getPlayer(msg.senderId); if(!p)return;

@@ -11,7 +11,8 @@ const JOGOS={
   wordbomb:{nome:"Bomba de Palavras",desc:"Escreva uma palavra com as letras da bomba antes que ela estoure.",min:2,max:12,curto:2,normal:5},
   reflex:{nome:"Reflexo",desc:"Espere o sinal e toque antes de todo mundo.",min:2,max:12,curto:1,normal:2},
   stop:{nome:"Stop",desc:"Cinco categorias, uma letra e o relógio correndo.",min:2,max:8,curto:3,normal:8},
-  fake:{nome:"Blefe",desc:"Invente uma resposta convincente e ache a verdadeira.",min:3,max:12,curto:2,normal:4}
+  fake:{nome:"Blefe",desc:"Invente uma resposta convincente e ache a verdadeira.",min:3,max:12,curto:2,normal:4},
+  virada:{nome:"Folhinha da Virada",desc:"Escreva às cegas e descubra de quem é cada dia do ano que vem.",min:3,max:10,curto:4,normal:9}
 };
 const PROIBIDOS={riftle:1,jungle:1};
 const ESTAMPAS=["lisa","xadrez","listras"];

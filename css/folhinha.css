@@ -1,0 +1,81 @@
+/* Folhinha da Virada: papel de folhinha de parede. Serve ao Hub e ao modo de marca. */
+body:has(.folhinha){overscroll-behavior-y:contain} /* puxar a tela para baixo recarregaria a partida */
+.folhinha{--papel:#f6efdd;--tinta:#1d1a16;--vermelho:#b8231f;--marca-texto:#ffd95c;max-width:620px;margin:auto}
+.folhinha [hidden],#capsulas-home[hidden]{display:none!important}
+.fl-topo{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:12px;font-weight:700;font-size:16px}
+.fl-topo strong{font:400 24px/1 var(--font-mono);font-variant-numeric:tabular-nums;color:var(--yellow)}
+.folhinha .fl-regra{margin:0 0 14px;color:var(--muted);line-height:1.45}
+.folhinha .fl-queda{margin:0 0 12px;padding:10px 12px;border-radius:6px;background:#8f1d17;color:#fff;font-weight:600}
+.fl-titulo{margin:0 0 10px;font:700 21px/1.25 var(--font-body)}
+.fl-grande{font-size:clamp(28px,8vw,40px);line-height:1.08;margin-top:4px}
+.fl-sub{margin:26px 0 10px;font:700 17px/1.3 var(--font-body)}
+.fl-pergunta{margin:20px 0 4px;font:700 21px/1.25 var(--font-body)}
+/* a folha */
+.fl-papel{--papel:#f6efdd;--tinta:#1d1a16;--vermelho:#b8231f;--marca-texto:#ffd95c;position:relative;background:var(--papel);color:var(--tinta);padding:26px 18px 22px;
+  -webkit-mask:linear-gradient(#000 0 0) 0 0/100% calc(100% - 6px) no-repeat,conic-gradient(from -45deg at 50% 100%,#000 90deg,#0000 0) 50% 100%/12px 7px repeat-x;mask:linear-gradient(#000 0 0) 0 0/100% calc(100% - 6px) no-repeat,conic-gradient(from -45deg at 50% 100%,#000 90deg,#0000 0) 50% 100%/12px 7px repeat-x}
+.fl-papel::before{content:"";position:absolute;inset:0 0 auto;height:12px;background:radial-gradient(circle at 50% 50%,var(--papel) 0 3px,#0000 3.6px) 50% 0/64px 12px repeat-x,var(--vermelho)}
+.fl-papel header{display:flex;align-items:center;gap:14px;padding-bottom:10px;border-bottom:2px solid var(--tinta)}
+.fl-papel header span{font-size:15px;line-height:1.3}.fl-papel header strong{display:block;font-size:19px;line-height:1.15;color:var(--vermelho)}
+.fl-dia{font:700 64px/.9 var(--font-body);letter-spacing:-.04em;font-variant-numeric:tabular-nums;min-width:1.05em}
+.fl-domingo .fl-dia{color:var(--vermelho)}
+.folhinha .fl-papel .fl-frase,.fl-papel .fl-frase{margin:14px 0 0;font-size:clamp(20px,5.4vw,25px);line-height:1.42;font-weight:500;overflow-wrap:anywhere}
+.fl-papel mark{background:var(--marca-texto);color:inherit;padding:0 .14em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.fl-quem{color:var(--vermelho);font-weight:700}
+.fl-vazio{display:inline-block;width:4.6em;max-width:60%;height:1em;border-bottom:3px solid var(--vermelho);vertical-align:-.12em}
+.fl-carimba .fl-quem{display:inline-block;animation:fl-carimbo .34s cubic-bezier(.2,.9,.3,1) .55s both}
+@keyframes fl-carimbo{from{opacity:0;transform:scale(2.1) rotate(-7deg)}to{opacity:1;transform:none}}
+/* escrever */
+.fl-ficha{background:#f6efdd;color:#1d1a16;padding:20px 16px;border-radius:4px}
+.fl-ficha label{font:700 23px/1.25 var(--font-body);text-wrap:balance}
+.folhinha .fl-ficha input{width:100%;min-height:56px;font:500 20px/1.3 var(--font-body);letter-spacing:0;text-transform:none;color:#1d1a16;background:#fff;border:2px solid #1d1a16;border-radius:4px;padding:10px 12px}
+.fl-ficha input::placeholder{color:#6d675b}.fl-ficha small{font-size:15px;color:#4a453b}
+.fl-acoes{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}.folhinha .fl-acoes .btn-arcade,.fl-acoes .btn-arcade{flex:1 1 140px;width:auto;min-height:50px}
+.folhinha .btn-arcade:disabled{opacity:.55;cursor:default}
+.fl-ficha .fl-acoes{margin-top:4px}.folhinha .fl-ficha .btn-arcade.ghost{background:transparent;color:#1d1a16;border:2px solid #1d1a16;box-shadow:none;text-shadow:none}
+/* votar */
+.fl-votos{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fl-votos button{min-height:52px;min-width:0;padding:8px 10px;border:2px solid currentColor;border-radius:6px;background:transparent;color:inherit;font:700 17px/1.2 var(--font-body);overflow-wrap:anywhere;cursor:pointer;touch-action:manipulation}
+.fl-votos small{font-weight:500}.fl-votos button:disabled{opacity:.5}
+@media(hover:hover){.fl-votos button:hover:not(:disabled){background:#f6efdd;color:#1d1a16}}
+.fl-votos button:active{background:#f6efdd;color:#1d1a16}
+.folhinha :focus-visible,#capsulas-home :focus-visible,#fl-modal :focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+.fl-espera{padding:22px 0 6px}.fl-espera h2{margin:0 0 8px;font:700 24px/1.2 var(--font-body)}.folhinha .fl-espera p{margin:0 0 10px}
+.folhinha .fl-status,.fl-status{color:var(--muted);margin:14px 0 0;font-size:15px}.fl-status:empty{display:none}
+.folhinha .fl-link,.fl-link{min-height:44px;padding:8px 0;background:none;border:0;color:inherit;font:500 15px/1.3 var(--font-body);text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.fl-rodape{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 20px}
+/* resultado */
+.folhinha .fl-aviso{margin:12px 0 0;font-weight:700}.fl-ganhou{color:var(--green)}
+.fl-barras{list-style:none;margin:20px 0 0;padding:0;display:grid;gap:8px}
+.fl-barras li{display:grid;grid-template-columns:minmax(0,8em) 1fr auto;gap:10px;align-items:center}.fl-barras span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fl-barras i{height:12px;background:var(--yellow);transform-origin:0 0;animation:fl-cresce .4s ease-out both}.fl-barras b{font-variant-numeric:tabular-nums}
+@keyframes fl-cresce{from{transform:scaleX(0)}}
+.folhinha .fl-autores{margin:16px 0 0;font-size:15px;line-height:1.5;color:var(--muted);overflow-wrap:anywhere}.fl-autores b{color:var(--ink)}
+.fl-placar{list-style:none;margin:26px 0 0;padding:0}.fl-placar li{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--line)}.fl-placar b{font-variant-numeric:tabular-nums}
+.fl-capsula{display:grid;gap:14px}.fl-capsula .fl-dia{font-size:48px}.fl-capsula .fl-papel{padding-top:24px}.fl-capsula .fl-papel .fl-frase{font-size:19px;margin-top:10px}
+/* meia-noite */
+.fl-lacre{text-align:center}.fl-relogio{font:700 clamp(56px,19vw,112px)/1.05 var(--font-body);letter-spacing:-.03em;font-variant-numeric:tabular-nums;margin:8px 0 16px}
+#fl-virada{position:fixed;inset:0;z-index:120;display:grid;place-items:center;text-align:center;padding:20px;background:#b8231f;color:#f6efdd;font:700 clamp(180px,62vw,440px)/.9 'Space Grotesk',sans-serif;letter-spacing:-.05em;font-variant-numeric:tabular-nums}
+#fl-virada.fl-feliz{background:#f6efdd;color:#b8231f;font-size:clamp(76px,25vw,240px);line-height:1}
+body:has(#fl-virada) #confetti-canvas{z-index:130}
+/* tela inicial e cápsula aberta */
+#capsulas-home{margin:16px 0}
+.fl-guardadas{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr));gap:10px}
+.fl-guardadas button{display:flex;align-items:center;gap:14px;min-height:64px;padding:10px 14px;text-align:left;border:0;border-radius:4px;background:#f6efdd;color:#1d1a16;font:500 16px/1.3 var(--font-body);cursor:pointer}
+.fl-guardadas b{color:#b8231f;font-size:28px;letter-spacing:-.03em}.fl-guardadas span{min-width:0;overflow-wrap:anywhere}.fl-guardadas small{display:block;font-size:14px;color:#4a453b}
+#fl-modal{font-family:var(--font-body)}#fl-modal .fl-status{margin:0 0 14px}
+.fl-quando{display:flex;gap:8px;margin:-4px 0 10px;color:var(--muted);font-size:15px}
+.fl-quando button{flex:1;min-height:44px;border:2px solid currentColor;border-radius:4px;background:none;color:var(--ink);font:600 15px/1.2 var(--font-body);cursor:pointer}.fl-quando button[aria-pressed=true]{background:#ffd95c;color:#1d1a16;border-color:#ffd95c}
+.fl-icone{width:1.25em;height:1.25em;vertical-align:-.2em}
+.machine[data-game="virada"]{border-color:rgba(214,64,54,.6)}.machine[data-game="virada"] .cab-top{background:#a3231c}.machine[data-game="virada"]:hover{box-shadow:0 0 26px rgba(214,64,54,.45)}
+@media(max-width:380px){.fl-papel{padding-inline:14px}.fl-dia{font-size:54px}.fl-votos button{font-size:16px}}
+@media(min-width:760px){.fl-votos{grid-template-columns:repeat(3,1fr)}}
+.reduced-effects .fl-quem,.reduced-effects .fl-barras i{animation:none!important}
+@media(prefers-reduced-motion:reduce){.fl-quem,.fl-barras i{animation:none!important}}
+/* papel com linhas de tubo por cima cansa de ler; no celular a barra do topo cabe numa linha só */
+body:has(.folhinha) #crt-overlay,body:has(#fl-modal) #crt-overlay{opacity:.22}
+@media(max-width:600px){
+  body:has(.folhinha) .game-topbar{flex-wrap:nowrap;padding:8px 10px}
+  body:has(.folhinha) :is(.phase-badge,#game-ping){display:none}
+  body:has(.folhinha) .game-name{font-size:9px;line-height:1.5;text-align:center}
+  body:has(.folhinha) #btn-quit-game{padding:8px 12px}
+}
